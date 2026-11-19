@@ -1,0 +1,1 @@
+# Cifrado de información por medio de AES-256-GCM

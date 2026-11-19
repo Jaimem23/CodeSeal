@@ -1,0 +1,25 @@
+
+# Entornos virtuales
+.venv/
+venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Pruebas
+.pytest_cache/
+
+# Base de datos local
+database/database.db
+
+# Variables de entorno
+.env
+
+# Claves privadas y certificados
+*.pem
+*.p12
+*.pfx
+
+# Configuración de algunos editores
+.vscode/
