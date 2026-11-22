@@ -39,7 +39,7 @@ ED25519_KEY_SIZE = 32
 ED25519_SIGNATURE_SIZE = 64
 
 
-def calculate_sha256(file_path, chunk_size):
+def calculate_sha256(file_path, chunk_size = DEFAULT_CHUNK_SIZE):
     """Calcula y devuelve el SHA-256 de un archivo en hexadecimal.
 
     El archivo se lee por bloques para no cargar ejecutables grandes
@@ -67,7 +67,7 @@ def calculate_sha256(file_path, chunk_size):
         chunk = file.read(chunk_size) 
         while chunk:
             digest.update(chunk)
-            file.read(chunk_size)
+            chunk = file.read(chunk_size)
 
     return digest.hexdigest()
 
