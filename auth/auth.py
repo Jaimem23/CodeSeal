@@ -186,8 +186,7 @@ def register_user(
 def authenticate_user(
     username: str,
     password: str,
-    db_path: str | Path | None = None,
-) -> dict[str, Any]:
+    db_path: str | Path | None = None) -> dict[str, Any]:
     """Comprueba las credenciales de un usuario.
 
     Args:
