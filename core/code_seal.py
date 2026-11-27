@@ -92,34 +92,50 @@ def _canonical_json_bytes(data: Mapping[str, Any]) -> bytes:
         raise ValueError("El manifiesto contiene datos que no se pueden serializar.") from error
 
 
-def _decode_manifest(manifest: bytes | bytearray | memoryview | str | Mapping[str, Any]) -> dict[str, Any]:
+def _decode_manifest(
+    manifest: bytes | bytearray | memoryview | str | Mapping[str, Any]
+) -> dict[str, Any]:
     """Decodifica un manifiesto JSON y devuelve un diccionario."""
+
     if isinstance(manifest, Mapping):
-        return dict(manifest)
-    if isinstance(manifest, str):
-        raw = manifest.encode("utf-8")
-    elif isinstance(manifest, (bytes, bytearray, memoryview)):
-        raw = bytes(manifest)
+        data = dict(manifest)
+
     else:
-        raise TypeError("El manifiesto debe ser bytes, texto o un diccionario.")
+        if isinstance(manifest, str):
+            raw = manifest.encode("utf-8")
+        elif isinstance(manifest, (bytes, bytearray, memoryview)):
+            raw = bytes(manifest)
+        else:
+            raise TypeError(
+                "El manifiesto debe ser bytes, texto o un diccionario."
+            )
 
-    try:
-        decoded = raw.decode("utf-8")
-    except UnicodeDecodeError as error:
-        raise ValueError("El manifiesto no está codificado en UTF-8.") from error
+        try:
+            decoded = raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError(
+                "El manifiesto no está codificado en UTF-8."
+            ) from error
 
-    try:
-        data = json.loads(decoded)
-    except json.JSONDecodeError as error:
-        raise ValueError("El manifiesto no contiene un JSON válido.") from error
+        try:
+            data = json.loads(decoded)
+        except json.JSONDecodeError as error:
+            raise ValueError(
+                "El manifiesto no contiene un JSON válido."
+            ) from error
 
     if not isinstance(data, dict):
-        raise ValueError("El contenido del manifiesto debe ser un objeto JSON.")
+        raise ValueError(
+            "El contenido del manifiesto debe ser un objeto JSON."
+        )
 
-    # Compatibilidad con una posible versión anterior del manifiesto que
-    # guardase el nombre del usuario como "author_username".
-    if "username" not in data and isinstance(data.get("author_username"), str):
+    # Compatibilidad con manifiestos antiguos.
+    if (
+        "username" not in data
+        and isinstance(data.get("author_username"), str)
+    ):
         data["username"] = data["author_username"]
+
     return data
 
 

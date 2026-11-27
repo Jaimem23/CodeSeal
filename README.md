@@ -176,7 +176,8 @@ Para entregar o compartir el proyecto, se debe proporcionar el código y las ins
 Los tests del proyecto se ejecutan desde el directorio raíz:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m pip install pytest
+pytest tests/ -v
 ```
 
 La batería de pruebas debe comprobar tanto los casos correctos como los fallos esperados. Entre otros, conviene verificar:
