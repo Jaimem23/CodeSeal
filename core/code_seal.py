@@ -462,11 +462,7 @@ find_programs = find_published_programs
 # ---------------------------------------------------------------------------
 
 
-def verify_program(
-    file_path: str | Path,
-    release_id: int,
-    db_path: str | Path | None = None,
-) -> dict[str, Any]:
+def verify_program(file_path: str | Path, release_id: int, db_path: str | Path | None = None,) -> dict[str, Any]:
     """Verifica firma, coherencia del manifiesto, SHA-256 y tamaño del archivo."""
     if not isinstance(release_id, int) or isinstance(release_id, bool):
         raise TypeError("release_id debe ser un entero.")
@@ -487,7 +483,10 @@ def verify_program(
 
     manifest_bytes = bytes(release["manifest"])
     signature = bytes(release["signature"])
-    public_key = bytes(release["author_public_key"])
+    public_key = bytes(get_trusted_public_key(
+        release["author_id"],
+        db_path
+    ))
 
     # Primero se comprueba la firma: no se confía en el contenido sin autenticar.
     try:
@@ -590,6 +589,36 @@ def verify_program(
     )
 
 
+def get_trusted_public_key(author_id, db_path=None):
+    """
+    Obtiene la clave pública registrada para un autor.
+
+    Actualmente consulta la base de datos SQLite.
+
+    En una futura integración PKI, esta función deberá:
+    1. Obtener el certificado del autor.
+    2. Validar su cadena de confianza contra una CA externa.
+    3. Comprobar su periodo de validez y posible revocación.
+    4. Devolver la clave pública únicamente si el certificado
+       es válido y pertenece al autor solicitado.
+
+    IMPORTANTE:
+    En la implementación actual, la clave pública procede
+    directamente de SQLite y no tiene validación PKI.
+    """
+    user = get_user_by_id(author_id, db_path)
+
+    if user is None:
+        raise ValueError("No se ha encontrado el autor.")
+
+    public_key = user["public_key"]
+
+    if not public_key:
+        raise ValueError("El autor no tiene una clave pública registrada.")
+
+    return public_key
+
+
 __all__ = [
     "AuthenticationError",
     "create_manifest",
@@ -602,4 +631,5 @@ __all__ = [
     "register_author",
     "login_user",
     "get_author_private_key",
+    "get_trusted_public_key",
 ]
