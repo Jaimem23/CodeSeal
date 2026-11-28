@@ -225,8 +225,7 @@ def _raise_release_integrity_error(error: sqlite3.IntegrityError) -> None:
 
 
 def get_release_by_id(
-    release_id: int, db_path: str | Path | None = None
-) -> dict[str, Any] | None:
+    release_id: int, db_path: str | Path | None = None) -> dict[str, Any] | None:
     """Busca una publicación e incluye el autor y si es la última versión.
 
     `ultima_version` se calcula en la consulta: no se almacena ni modifica el
