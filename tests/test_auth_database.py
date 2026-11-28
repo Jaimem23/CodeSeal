@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import sqlite3
 
+from contextlib import closing
+
 import pytest
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
@@ -291,7 +293,7 @@ def test_init_db_is_idempotent_and_creates_parent_directories(tmp_path):
     init_db(path)
 
     assert path.is_file()
-    with get_connection(path) as connection:
+    with closing(get_connection(path)) as connection:
         tables = {
             row[0]
             for row in connection.execute(
@@ -302,7 +304,7 @@ def test_init_db_is_idempotent_and_creates_parent_directories(tmp_path):
 
 
 def test_get_connection_enables_foreign_keys_and_busy_timeout(db_path):
-    with get_connection(db_path) as connection:
+    with closing(get_connection(db_path)) as connection:
         assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
         assert connection.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
 
@@ -428,6 +430,6 @@ def test_database_prevents_deleting_user_with_releases(db_path):
     author_id = make_user(db_path)
     make_release(db_path, author_id)
 
-    with get_connection(db_path) as connection:
+    with closing(get_connection(db_path)) as connection:
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute("DELETE FROM users WHERE id = ?", (author_id,))

@@ -18,8 +18,11 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
+# Importante para el ejecutable
+import os
+import sys
 
-DEFAULT_DB_PATH = Path(__file__).resolve().with_name("database.db")
+
 _SHA256_PATTERN = re.compile(r"^[0-9a-fA-F]{64}$")
 
 SCHEMA = """
@@ -60,6 +63,38 @@ CREATE INDEX IF NOT EXISTS idx_releases_latest
 ON releases (author_id, program_name COLLATE NOCASE, created_at DESC, id DESC);
 """
 
+def _get_default_db_path() -> Path:
+    """Determina dónde guardar la base de datos de CodeSeal."""
+
+    # Ejecución como aplicación empaquetada con PyInstaller.
+    if getattr(sys, "frozen", False):
+
+        if sys.platform == "win32":
+            base_path = Path(
+                os.environ.get(
+                    "LOCALAPPDATA",
+                    Path.home() / "AppData" / "Local"
+                )
+            )
+
+        elif sys.platform == "darwin":
+            base_path = Path.home() / "Library" / "Application Support"
+
+        else:
+            base_path = Path(
+                os.environ.get(
+                    "XDG_DATA_HOME",
+                    Path.home() / ".local" / "share"
+                )
+            )
+
+        return base_path / "CodeSeal" / "database.db"
+
+    # Ejecución normal desde Python: conserva el comportamiento actual.
+    return Path(__file__).resolve().with_name("database.db")
+
+
+DEFAULT_DB_PATH = _get_default_db_path()
 
 def get_connection(db_path: str | Path | None = None) -> sqlite3.Connection:
     """Abre una conexión SQLite. El llamador debe cerrarla."""
@@ -93,6 +128,7 @@ def _required_bytes(value: bytes, field_name: str) -> bytes:
     if not result:
         raise ValueError(f"'{field_name}' no puede estar vacío.")
     return result
+
 
 
 def create_user(
